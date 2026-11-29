@@ -78,6 +78,7 @@ nav a.on{color:var(--ac);font-weight:700}
 .rt{display:flex;gap:8px;margin:6px 0}.rt span{flex:1;text-align:center;background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:5px 2px}.rt b{display:block;font:700 1.05rem system-ui,sans-serif;color:var(--ac)}.rt small{font:.7rem system-ui,sans-serif;color:var(--mu)}.c .rt{padding:0;flex-direction:row;flex:none;gap:8px}
 .row .ghost{background:transparent;color:var(--ac);border:1px solid var(--bd)}.olds{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.ol{display:flex;flex-direction:column;gap:4px;font-size:.8rem;align-items:center}.ol img{height:56px;border-radius:6px}
 
+header{position:sticky;top:0;z-index:50;background:var(--bg)}
 /* --- fixes: board sizing, mobile menu, event pages --- */
 .bw{align-items:flex-start}.bd{flex:1 1 auto;min-width:0;width:100%;grid-template-rows:repeat(8,1fr);container-type:inline-size}
 .evb{align-self:stretch}.evb[hidden]{display:none}.sq{font-size:clamp(22px,6.2vw,52px);font-size:10.5cqw}
@@ -140,7 +141,7 @@ const det=(t,x)=>{const P=pics(x),name=isP(t)?x.name:x.title,tx=esc(x.body||x.de
  return `<section class="art"><a class="bk" href="#${t}">← ${T[t].n}</a>${chip?`<div class="chip">${esc(chip)}</div>`:''}<h1>${esc(name)}</h1><hr class="ac">${b}</section>`};
 // ===== chess board + viewer =====
 const PC={k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'};let KV=null;
-function drawBoard(el,ch,o){const b=ch.board(),h=[];
+function drawBoard(el,ch,o){const b=[],h=[];for(let r=0;r<8;r++){const row=[];for(let f=0;f<8;f++)row.push(ch.get('abcdefgh'[f]+(8-r)));b.push(row)}
  for(let r=0;r<8;r++)for(let f=0;f<8;f++){const R=o.flip?7-r:r,F=o.flip?7-f:f,p=b[R][F],sq='abcdefgh'[F]+(8-R),c=['sq',(R+F)%2?'d':'l'];
   if(o.last&&(o.last.from==sq||o.last.to==sq))c.push('lm');if(o.sel==sq)c.push('sel');if(o.hints.includes(sq))c.push('hint');
   h.push(`<div class="${c.join(' ')}" data-s="${sq}">${p?`<i class="${p.color}">${PC[p.type]}\uFE0E</i>`:''}</div>`)}
