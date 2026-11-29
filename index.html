@@ -103,6 +103,8 @@ h1 .tt,h3 .tt{font-size:.6em;margin-right:6px}.tt.s{font-size:.62rem;padding:2px
 }
 .secs{display:grid;gap:14px;margin:20px 0}.secs .c h3{font-size:1.2rem}.secs .tx{font-size:1rem}
 .dlc{cursor:pointer;position:relative}.dlc:has(.dlk:checked){border-color:var(--ac);box-shadow:0 0 0 2px var(--ac)}.dlc div{flex:none!important}
+.rich{font-size:1.08rem;line-height:1.75}.rich p{margin:0 0 1.1em}.rich h2{font-size:1.55rem;margin:1.5em 0 .4em}.rich h3{font-size:1.25rem;color:var(--ac);margin:1.3em 0 .3em}.rich h4{font-size:1.05rem;margin:1.2em 0 .3em}.rich ul,.rich ol{padding-left:1.4em;margin:0 0 1.1em}.rich li{margin:.2em 0}.rich blockquote{border-left:3px solid var(--ac);margin:1.1em 0;padding:.2em 1em;color:var(--mu);font-style:italic}.rich a{color:var(--ac);text-decoration:underline}
+.ftb{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin:6px 0 4px}.ftb button{padding:5px 10px}.ftb small{margin-left:6px}
 </style>
 </head>
 <body>
@@ -142,14 +144,34 @@ const WAL=x=>`https://wa.me/${WA}?text=${encodeURIComponent('Hello Victory Chess
 const fmtD=ms=>ms?new Date(ms).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}):'';
 const rat=x=>(x.standard||x.rapid||x.blitz)?`<div class="rt">${[['Standard',x.standard],['Rapid',x.rapid],['Blitz',x.blitz]].map(r=>`<span><b>${esc(r[1]||'–')}</b><small>${r[0]}</small></span>`).join('')}</div>`:'';
 const card=(t,x)=>{const s=x.date||(t=='news'?new Date(x.created_at).toLocaleDateString():(t=='players'||t=='directory'?x.title:''));
- return `<a class="c" href="#${t}/${x.id}">${img(pics(x)[0])}<div><small>${esc(s)}</small><h3>${t=='players'?TB(x.title):''}${esc(isP(t)?x.name:x.title)}</h3>${t=='shop'?`<span class="pr">Rs. ${esc(x.price)}</span>`:''}${t=='players'?rat(x):''}<p>${esc(ex(x.body||x.description))}</p></div></a>`};
+ return `<a class="c" href="#${t}/${x.id}">${img(pics(x)[0])}<div><small>${esc(s)}</small><h3>${t=='players'?TB(x.title):''}${esc(isP(t)?x.name:x.title)}</h3>${t=='shop'?`<span class="pr">Rs. ${esc(x.price)}</span>`:''}${t=='players'?rat(x):''}<p>${esc(ex((t=='news'||t=='events')?plain(x.body||x.description):(x.body||x.description)))}</p></div></a>`};
 const grid=(t,k)=>`<div class="g">${(D[t]||[]).slice(0,k).map(x=>card(t,x)).join('')||'<p class="em">Nothing here yet.</p>'}</div>`;
 const sec=(t,k)=>`<section><h2>${T[t].n}</h2>${grid(t,k)}<p><a href="#${t}">See all ${T[t].n} →</a></p></section>`;
+const fmt=s=>{const L=esc(s||'').split('\n'),o=[];let ls=null,pa=[],m;
+ const il=t=>t.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+|mailto:[^\s)]+|tel:[^\s)]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>').replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/(^|[^*])\*([^*\n]+)\*/g,'$1<em>$2</em>');
+ const fp=()=>{if(pa.length){o.push('<p>'+pa.map(il).join('<br>')+'</p>');pa=[]}},fl=()=>{if(ls){o.push('</'+ls+'>');ls=null}};
+ for(const l of L){
+  if(!l.trim()){fp();fl()}
+  else if(m=l.match(/^(#{1,3})\s+(.*)/)){fp();fl();const n=m[1].length+1;o.push(`<h${n}>${il(m[2])}</h${n}>`)}
+  else if(m=l.match(/^&#62;\s?(.*)/)){fp();fl();o.push(`<blockquote>${il(m[1])}</blockquote>`)}
+  else if(m=l.match(/^[-*•]\s+(.*)/)){fp();if(ls!='ul'){fl();o.push('<ul>');ls='ul'}o.push(`<li>${il(m[1])}</li>`)}
+  else if(m=l.match(/^\d+[.)]\s+(.*)/)){fp();if(ls!='ol'){fl();o.push('<ol>');ls='ol'}o.push(`<li>${il(m[1])}</li>`)}
+  else{fl();pa.push(l)}}
+ fp();fl();return o.join('')};
+const plain=s=>String(s||'').replace(/!?\[([^\]]*)\]\([^)]*\)/g,'$1').replace(/^(#{1,3}\s+|>\s+|[-*•]\s+|\d+[.)]\s+)/gm,'').replace(/\*\*?/g,'').replace(/\s+/g,' ').trim();
+const TBH='<div class="ftb">'+[['b','<b>B</b>','Bold'],['i','<i>I</i>','Italic'],['h','H1','Heading'],['h2','H2','Sub-heading'],['ul','• List','Bullet list'],['ol','1. List','Numbered list'],['q','❝','Quote'],['a','🔗','Link']].map(a=>`<button type="button" class="ghost" data-fm="${a[0]}" title="${a[2]}">${a[1]}</button>`).join('')+'<small class="mu">Blank line = new paragraph</small></div>';
+function addTB(){const sel=cur=='news'?['#f-body']:cur=='events'?['#f-description','.st1']:[];if(!sel.length)return;document.querySelectorAll(sel.join(',')).forEach(ta=>{const p=ta.previousElementSibling;if(!(p&&p.classList.contains('ftb')))ta.insertAdjacentHTML('beforebegin',TBH)})}
+function fm(ta,k){const s=ta.selectionStart,e=ta.selectionEnd,v=ta.value,sel=v.slice(s,e);let r;
+ if(k=='b')r='**'+(sel||'bold text')+'**';else if(k=='i')r='*'+(sel||'italic text')+'*';
+ else if(k=='a'){const u=prompt('Paste the link (https://…)');if(!u)return;r='['+(sel||'link text')+']('+u+')'}
+ else{const pre={h:'# ',h2:'## ',ul:'- ',q:'> '}[k],a=v.lastIndexOf('\n',s-1)+1,ch=v.slice(a,e).split('\n').map((l,i)=>(k=='ol'?(i+1)+'. ':pre)+l).join('\n');ta.value=v.slice(0,a)+ch+v.slice(e);ta.focus();ta.setSelectionRange(a,a+ch.length);return}
+ ta.value=v.slice(0,s)+r+v.slice(e);ta.focus();ta.setSelectionRange(s,s+r.length)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-fm]');if(!b)return;e.preventDefault();fm(b.closest('.ftb').nextElementSibling,b.dataset.fm)});
 const det=(t,x)=>{const P=pics(x),name=isP(t)?x.name:x.title,tx=esc(x.body||x.description||'');
  const chip=t=='news'?new Date(x.created_at).toLocaleDateString():t=='events'?x.date:(x.title||'');let b;
  if(t=='shop')b=`<div class="split"><div><img id="mi" class="mi" src="${esc(P[0]||'')}" alt="">${P.length>1?`<div class="ths">${P.map(u=>`<img class="th" src="${esc(u)}" onclick="mi.src=this.src" alt="">`).join('')}</div>`:''}</div><div><div class="pr big">Rs. ${esc(x.price)}</div><p class="tx">${tx}</p><a class="btn" target="_blank" rel="noopener" href="${WAL(x)}">Order on WhatsApp</a></div></div>`;
  else if(t=='players'||t=='directory')b=`<div class="prof">${P[0]?`<img class="avt" src="${esc(P[0])}" alt="">`:''}<div>${t=='players'?rat(x):''}<p class="tx">${tx}</p>${x.contact?`<p class="chip">${esc(x.contact)}</p>`:''}</div></div>`;
- else b=(P[0]&&t=='news'?`<img class="cov" src="${esc(P[0])}" alt="">`:'')+`<p class="tx">${tx}</p>`+(t=='events'?evExtra(x,P):'');
+ else b=(P[0]&&t=='news'?`<img class="cov" src="${esc(P[0])}" alt="">`:'')+`<div class="rich">${fmt(x.body||x.description)}</div>`+(t=='events'?evExtra(x,P):'');
  return `<section class="art"><a class="bk" href="#${t}">← ${T[t].n}</a>${chip?`<div class="chip">${esc(chip)}</div>`:''}<h1>${t=='players'?TB(x.title):''}${esc(name)}</h1><hr class="ac">${b}</section>`};
 // ===== chess board + viewer =====
 const PCS=['cburnett'],PB='https://cdn.jsdelivr.net/gh/lichess-org/lila@master/public/piece/';
@@ -312,11 +334,11 @@ async function dl(u){
 const SEC_PRE=['Award Ceremony','Nominations','Winners','Schedule','Venue','Sponsors','Rules'];
 function secRow(h,t){return `<div class="sr" style="border:1px solid var(--bd);border-radius:10px;padding:10px;margin:8px 0"><input class="sh1" placeholder="Heading (e.g. Award Ceremony)" value="${esc(h||'')}"><textarea class="st1" rows="4" placeholder="Details… (for nominations: one name per line)">${esc(t||'')}</textarea><button type="button" class="ghost" onclick="this.parentNode.remove()">Remove section</button></div>`}
 function secUI(){return `</label><div id="f-details"></div><div class="tabs">${SEC_PRE.map(p=>`<button type="button" class="ghost" onclick="secAdd('${p}')">+ ${p}</button>`).join('')}<button type="button" class="ghost" onclick="secAdd('')">+ Custom</button></div><label>`}
-function secAdd(h){$('#f-details').insertAdjacentHTML('beforeend',secRow(h,''))}
+function secAdd(h){$('#f-details').insertAdjacentHTML('beforeend',secRow(h,''));addTB()}
 function secFill(v){$('#f-details').innerHTML=(Array.isArray(v)?v:[]).map(x=>secRow(x.h,x.t)).join('')}
 function secGet(){return [...document.querySelectorAll('#f-details .sr')].map(r=>({h:r.querySelector('.sh1').value.trim(),t:r.querySelector('.st1').value.trim()})).filter(x=>x.h||x.t)}
 function evExtra(x,P){const S=Array.isArray(x.details)?x.details:[];
- return (S.length?`<div class="secs">${S.map(s=>`<div class="c"><div>${s.h?`<h3>${esc(s.h)}</h3>`:''}<p class="tx">${esc(s.t)}</p></div></div>`).join('')}</div>`:'')
+ return (S.length?`<div class="secs">${S.map(s=>`<div class="c"><div>${s.h?`<h3>${esc(s.h)}</h3>`:''}<div class="rich">${fmt(s.t)}</div></div></div>`).join('')}</div>`:'')
  +(P.length?`<h3 class="sh">Photos · ${P.length}</h3><p><a class="btn" href="#events/${x.id}/download">⬇ Download images</a></p><div class="g">${P.map(u=>`<div class="c">${img(u)}</div>`).join('')}</div>`:'')}
 function dlPage(x){const P=pics(x);
  return `<section class="art wide"><a class="bk" href="#events/${x.id}">← ${esc(x.title)}</a><h1>Download images</h1><hr class="ac"><p class="lead">${esc(x.title)}${x.date?' · '+esc(x.date):''}. Tap photos to select them, then download.</p>
@@ -353,7 +375,7 @@ async function admin(){
  <div id="fm">${t.f.map(([k,l,ty])=>`<label>${l}${ty=='sections'?secUI():ty=='area'?`<textarea id="f-${k}" rows="3"></textarea>`:ty=='file'?`<input id="f-${k}" type="file" accept="image/*">`:ty=='files'?`<input id="f-${k}" type="file" accept="image/*" multiple>`:`<input id="f-${k}">`}</label>`).join('')}
  <button id="sv" onclick="save()">${EDIT?'Save changes':'Save'}</button> ${EDIT?'<button class="ghost" onclick="EDIT=null;admin()">Cancel</button>':''} <span id="ms" class="mu"></span></div>
  <h3>Existing</h3>${D[cur].map(x=>`<div class="row"><span>${esc(x.title||x.name)}</span><span><button class="ghost" onclick="edit(${x.id})">Edit</button> <button onclick="del(${x.id})">Delete</button></span></div>`).join('')||'<p class="em">Empty.</p>'}</div>`;
- fillEdit();
+ fillEdit();addTB();
 }
 async function login(){
  const {error}=await sb.auth.signInWithPassword({email:$('#em').value,password:$('#pw').value});
@@ -398,5 +420,3 @@ route();
 </script>
 </body>
 </html>
-
-\
