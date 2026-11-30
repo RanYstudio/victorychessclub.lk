@@ -5,7 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Victory Chess Club | Chess in Sri Lanka</title>
 <meta name="description" content="Victory Chess Club (est. 2023): club news, tournaments and events, players, live chess broadcasts, game analysis with Stockfish and the club shop.">
-<meta name="theme-color" content="#0a0f2c">
+<meta name="theme-color" content="#0a1f4d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Victory Chess"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="canonical" href="https://victorychessclub.com/">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Victory Chess Club">
 <meta property="og:title" content="Victory Chess Club | Chess in Sri Lanka">
@@ -140,6 +143,10 @@ footer.ft::after{content:'♞';position:absolute;right:-2%;bottom:-30%;font-size
 .fb img{width:150px;margin-bottom:6px}.fb p{margin:0;line-height:1.6}.fc .btn{margin-top:12px;background:#8fb3ff;color:#0a0f2c;text-decoration:none}.fc .btn:hover{background:#fff;color:#0a0f2c;text-decoration:none}
 .fbot{position:relative;z-index:1;max-width:1050px;margin:auto;padding:16px 20px 26px;border-top:1px solid rgba(255,255,255,.12);display:flex;flex-direction:column;gap:6px}.fbot a{color:#cfe3fb}.fbot small{color:#8fa9d1;font-size:.75rem;line-height:1.5}
 @media(max-width:760px){.fw{grid-template-columns:1fr;gap:26px}}
+html.app .inst{display:none!important}.imo{position:fixed;inset:0;background:rgba(5,8,25,.8);display:none;align-items:center;justify-content:center;z-index:30;padding:16px}
+.imb{background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:14px;padding:22px;max-width:380px;font:.95rem/1.7 system-ui,'Noto Sans Sinhala','Iskoola Pota','Nirmala UI',sans-serif}.imf{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.imb h3{margin:0 0 8px;font-family:Georgia,serif}.imb ol{padding-left:1.2em;margin:8px 0 14px}.imb p{margin:6px 0}
+.fc .btn.ghost{background:transparent;color:#cfe3fb;border:1px solid rgba(255,255,255,.35)}.fc .btn.ghost:hover{background:#fff;color:#0a0f2c}
+.hb{display:flex;flex-wrap:wrap;justify-content:center;gap:14px}.hb .btn{margin:0}.imf{gap:14px}.fc .btn+.btn{margin-top:14px}
 </style>
 </head>
 <body>
@@ -152,10 +159,11 @@ footer.ft::after{content:'♞';position:absolute;right:-2%;bottom:-30%;font-size
 <main id="site"><noscript><section><h1>Victory Chess Club</h1><p>Chess club news, events, players, live chess broadcasts and game analysis. Please turn on JavaScript to view this site.</p></section></noscript></main>
 <main id="adm" style="display:none"></main>
 <div id="md"><button class="x" onclick="md.style.display='none'">Close ✕</button><div class="g" id="mg" style="max-width:1050px;margin:40px auto 0"></div></div>
+<div id="im" class="imo" onclick="if(event.target==this)this.style.display='none'"><div class="imb"><div id="im-t"></div><div class="imf"><button onclick="$('#im').style.display='none'">Got it</button><button class="ghost" id="im-l" onclick="imL()">View in Sinhala</button></div></div></div>
 <footer class="ft"><div class="fw">
 <div class="fc fb"><img id="fl" alt="Victory Chess Club logo"><p>Learn. Compete. Win.<br>A chess club for players of every level, established in 2023.</p></div>
 <div class="fc"><h4>Explore</h4><a href="#news">News</a><a href="#events">Events</a><a href="#players">Players</a><a href="#directory">Directory</a><a href="#shop">Shop</a><a href="#watch">Broadcast</a><a href="#analysis">Analysis</a></div>
-<div class="fc"><h4>Contact</h4><small>Email</small><a href="mailto:directory@victorychessclub.com">directory@victorychessclub.com</a><small>Phone &amp; WhatsApp</small><a href="https://wa.me/94713166560" target="_blank" rel="noopener">+94 71 316 6560</a><a class="btn" href="https://wa.me/94713166560" target="_blank" rel="noopener">Chat on WhatsApp</a></div>
+<div class="fc"><h4>Contact</h4><small>Email</small><a href="mailto:directory@victorychessclub.com">directory@victorychessclub.com</a><small>Phone &amp; WhatsApp</small><a href="https://wa.me/94713166560" target="_blank" rel="noopener">+94 71 316 6560</a><a class="btn" href="https://wa.me/94713166560" target="_blank" rel="noopener">Chat on WhatsApp</a><a class="btn ghost inst" href="#" onclick="inst();return false">⬇ Download the app</a></div>
 </div>
 <div class="fbot"><span>© <span id="yr"></span> Victory Chess Club · Est. 2023 · <a href="#admin">Admin</a></span><small>Games and broadcasts from <a href="https://lichess.org" target="_blank" rel="noopener">Lichess.org</a>. Chess pieces by Colin M. L. Burnett (GPL-2.0+). Analysis by <a href="https://github.com/nmrugg/stockfish.js" target="_blank" rel="noopener">Stockfish</a> (GPL-3.0), source code available at github.com/nmrugg/stockfish.js.</small></div></footer>
 
@@ -356,6 +364,19 @@ function analysisPage(s){s.innerHTML=`<section class="art wide"><h1>Analysis</h1
   if(c.load(t)){V.fen=t;V.sans=[];V.i=0}else{const g=mkGame(t);if(g.sans.length||g.fen){V.fen=g.fen;V.sans=g.sans;V.i=g.sans.length}else{alert('That is not a valid PGN or FEN.');return}}V.draw()};
  $('#nb').onclick=()=>{V.fen=null;V.sans=[];V.i=0;V.draw()}}
 async function load(t){const {data,error}=await sb.from(t).select('*').order('created_at',{ascending:false});D[t]=error?[]:data;if(!/^#(admin|watch|analysis)/.test(location.hash))show()}
+let DP=null,IM={},IL='en';
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();DP=e});
+addEventListener('appinstalled',()=>{DP=null;document.documentElement.classList.add('app')});
+if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)document.documentElement.classList.add('app');
+function imL(k){if(!k)IL=IL=='en'?'si':'en';$('#im-t').innerHTML=IM[IL];$('#im-l').textContent=IL=='en'?'View in Sinhala':'View in English'}
+function inst(){if(DP){DP.prompt();DP.userChoice.finally(()=>{DP=null});return}
+ const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1);
+ const NE='<p><small>Opened this link from WhatsApp or Facebook? Open it in your browser (Safari or Chrome) first, because those apps cannot install websites.</small></p>',NS='<p><small>මෙම link එක WhatsApp හෝ Facebook හරහා විවෘත කළේ නම්, පළමුව එය ඔබේ browser එකේ (Safari හෝ Chrome) විවෘත කරන්න. එම app වලට වෙබ් අඩවි install කළ නොහැක.</small></p>';
+ IM={en:(ios?'<h3>Add to your iPhone / iPad</h3><p>Open this site in <b>Safari</b>, then:</p><ol><li>Tap the <b>Share</b> button (the square with an arrow).</li><li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>.</li></ol>':'<h3>Add to your phone</h3><p>On <b>Android</b>, open this site in <b>Chrome</b>, then:</p><ol><li>Tap the <b>⋮</b> menu at the top right.</li><li>Tap <b>Install app</b> or <b>Add to Home screen</b>.</li><li>Tap <b>Install</b>.</li></ol><p>On a computer, use the install icon in the address bar of Chrome or Edge.</p>')+NE,
+ si:(ios?'<h3>ඔබේ iPhone / iPad වෙත එක් කරන්න</h3><p>මෙම අඩවිය <b>Safari</b> හි විවෘත කර, පසුව:</p><ol><li>Safari හි පහළ ඇති <b>Share</b> බොත්තම (ඊතලයක් සහිත කොටුව) ඔබන්න.</li><li>පහළට scroll කර <b>Add to Home Screen</b> ඔබන්න.</li><li><b>Add</b> ඔබන්න.</li></ol>':'<h3>ඔබේ දුරකථනයට එක් කරන්න</h3><p><b>Android</b> හි, මෙම අඩවිය <b>Chrome</b> හි විවෘත කර, පසුව:</p><ol><li>ඉහළ දකුණු කෙළවරේ ඇති <b>⋮</b> මෙනුව ඔබන්න.</li><li><b>Install app</b> හෝ <b>Add to Home screen</b> ඔබන්න.</li><li><b>Install</b> ඔබන්න.</li></ol><p>පරිගණකයක නම්, Chrome හෝ Edge හි address bar එකේ ඇති install අයිකනය භාවිතා කරන්න.</p>')+NS};
+ IL='en';imL(1);
+ $('#im').style.display='flex'}
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 let HA=false;
 function cnt(still){document.querySelectorAll('.hst [data-n]').forEach(e=>{const n=+e.dataset.n;if(still||!n||matchMedia('(prefers-reduced-motion: reduce)').matches){e.textContent=n;return}let t0=null;const f=t=>{t0=t0||t;const k=Math.min(1,(t-t0)/1200);e.textContent=Math.round(n*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)})}
 function show(){if(location.hash.length>1&&location.hash!='#home')HA=false;WTK++;try{show0()}catch(er){fail($("#site"),er)}}
@@ -366,7 +387,7 @@ function show0(){clearInterval(POLL);KV=null;if(EW&&run){pend=null;EW.postMessag
  if(p=='analysis'){analysisPage(s);return}
  let o;if(T[p]&&a){const x=(D[p]||[]).find(v=>v.id==a);o=x?(p=='events'&&b=='download'?dlPage(x):det(p,x)):'<section><p class="em">Loading…</p></section>'}
  else if(T[p])o=`<section><h2>${T[p].n}</h2>${grid(p,999)}</section>`;
- else{const still=HA;HA=true;o=`<div class="hero${still?' still':''}"><div class="hbg"></div><i class="fp p1">♞</i><i class="fp p2">♜</i><i class="fp p3">♛</i><i class="fp p4">♝</i><i class="fp p5">♟</i><div class="hin"><div class="lw"><img class="lg" src="${LOGO}" alt="Victory Chess Club logo"></div><h1>Victory Chess Club</h1><p class="tag"><span>Learn.</span> <span>Compete.</span> <span>Win.</span></p><p class="sub">Tournaments, training and live chess for players of every level.</p><div class="hb"><a class="btn pulse" href="#events">See our events</a> <a class="btn ghost" href="#watch">Watch live broadcasts</a> <a class="btn ghost" href="#analysis">Analyse a game</a></div><div class="hst"><div><b data-n="${(D.players||[]).length}">0</b><small>Players</small></div><div><b data-n="${(D.events||[]).length}">0</b><small>Events</small></div><div><b>2023</b><small>Established</small></div></div></div></div>${sec('news',3)}<section><h2>Broadcasts</h2><div class="g" id="hbg"><p class="em">Loading…</p></div><p><a href="#watch">All live tournaments →</a></p></section>${sec('events',3)}${sec('players',4)}${sec('directory',4)}${sec('shop',4)}<section><h2>Analysis Board</h2><p class="mu">Study your games and prepare for opponents with Stockfish, right here.</p><a class="btn" href="#analysis">Open the board</a></section>`;setTimeout(fillHB,0);setTimeout(()=>cnt(still),0)}
+ else{const still=HA;HA=true;o=`<div class="hero${still?' still':''}"><div class="hbg"></div><i class="fp p1">♞</i><i class="fp p2">♜</i><i class="fp p3">♛</i><i class="fp p4">♝</i><i class="fp p5">♟</i><div class="hin"><div class="lw"><img class="lg" src="${LOGO}" alt="Victory Chess Club logo"></div><h1>Victory Chess Club</h1><p class="tag"><span>Learn.</span> <span>Compete.</span> <span>Win.</span></p><p class="sub">Tournaments, training and live chess for players of every level.</p><div class="hb"><a class="btn pulse" href="#events">See our events</a> <a class="btn ghost" href="#watch">Watch live broadcasts</a> <a class="btn ghost" href="#analysis">Analyse a game</a> <a class="btn ghost inst" href="#" onclick="inst();return false">⬇ Download the app</a></div><div class="hst"><div><b data-n="${(D.players||[]).length}">0</b><small>Players</small></div><div><b data-n="${(D.events||[]).length}">0</b><small>Events</small></div><div><b>2023</b><small>Established</small></div></div></div></div>${sec('news',3)}<section><h2>Broadcasts</h2><div class="g" id="hbg"><p class="em">Loading…</p></div><p><a href="#watch">All live tournaments →</a></p></section>${sec('events',3)}${sec('players',4)}${sec('directory',4)}${sec('shop',4)}<section><h2>Analysis Board</h2><p class="mu">Study your games and prepare for opponents with Stockfish, right here.</p><a class="btn" href="#analysis">Open the board</a></section>`;setTimeout(fillHB,0);setTimeout(()=>cnt(still),0)}
  s.innerHTML=o}
 async function dl(u){
  try{const b=await (await fetch(u)).blob(),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=u.split('/').pop();a.click()}
