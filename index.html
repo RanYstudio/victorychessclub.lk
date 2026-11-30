@@ -132,6 +132,14 @@ h1 .tt,h3 .tt{font-size:.6em;margin-right:6px}.tt.s{font-size:.62rem;padding:2px
 @keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(143,179,255,.55)}70%{box-shadow:0 0 0 14px rgba(143,179,255,0)}}
 @media(prefers-reduced-motion:reduce){.hero *{animation:none!important}}
 @media(max-width:600px){.hero{padding:56px 14px 44px}.hst{gap:22px}.fp{opacity:.08}}
+footer.ft{position:relative;overflow:hidden;text-align:left;padding:0;margin-top:40px;border-top:3px solid #8fb3ff;background:linear-gradient(180deg,#0a1f4d,#071433);color:#cfe3fb;font:.92rem system-ui,sans-serif}
+footer.ft::after{content:'♞';position:absolute;right:-2%;bottom:-30%;font-size:300px;line-height:1;color:#8fb3ff;opacity:.05;pointer-events:none;font-family:'Segoe UI Symbol','Noto Sans Symbols 2',serif}
+.fw{position:relative;z-index:1;max-width:1050px;margin:auto;padding:44px 20px 26px;display:grid;grid-template-columns:1.3fr .8fr 1.2fr;gap:36px}
+.fc{display:flex;flex-direction:column;gap:7px;align-items:flex-start}.fc h4{margin:0 0 6px;color:#fff;font:700 .8rem system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase}
+.fc a{color:#cfe3fb;text-decoration:none}.fc a:hover{color:#fff;text-decoration:underline}.fc small{color:#8fb3ff;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;margin-top:6px}
+.fb img{width:150px;margin-bottom:6px}.fb p{margin:0;line-height:1.6}.fc .btn{margin-top:12px;background:#8fb3ff;color:#0a0f2c;text-decoration:none}.fc .btn:hover{background:#fff;color:#0a0f2c;text-decoration:none}
+.fbot{position:relative;z-index:1;max-width:1050px;margin:auto;padding:16px 20px 26px;border-top:1px solid rgba(255,255,255,.12);display:flex;flex-direction:column;gap:6px}.fbot a{color:#cfe3fb}.fbot small{color:#8fa9d1;font-size:.75rem;line-height:1.5}
+@media(max-width:760px){.fw{grid-template-columns:1fr;gap:26px}}
 </style>
 </head>
 <body>
@@ -144,7 +152,12 @@ h1 .tt,h3 .tt{font-size:.6em;margin-right:6px}.tt.s{font-size:.62rem;padding:2px
 <main id="site"><noscript><section><h1>Victory Chess Club</h1><p>Chess club news, events, players, live chess broadcasts and game analysis. Please turn on JavaScript to view this site.</p></section></noscript></main>
 <main id="adm" style="display:none"></main>
 <div id="md"><button class="x" onclick="md.style.display='none'">Close ✕</button><div class="g" id="mg" style="max-width:1050px;margin:40px auto 0"></div></div>
-<footer>© <span id="yr"></span> Victory Chess Club · Est. 2023 · <a href="https://wa.me/94713166560">WhatsApp</a> · <a href="#admin">Admin</a><br><small>Games and broadcasts from <a href="https://lichess.org" target="_blank" rel="noopener">Lichess.org</a>. Chess pieces by Colin M. L. Burnett (GPL-2.0+). Analysis by <a href="https://github.com/nmrugg/stockfish.js" target="_blank" rel="noopener">Stockfish</a> (GPL-3.0), source code available at github.com/nmrugg/stockfish.js.</small></footer>
+<footer class="ft"><div class="fw">
+<div class="fc fb"><img id="fl" alt="Victory Chess Club logo"><p>Learn. Compete. Win.<br>A chess club for players of every level, established in 2023.</p></div>
+<div class="fc"><h4>Explore</h4><a href="#news">News</a><a href="#events">Events</a><a href="#players">Players</a><a href="#directory">Directory</a><a href="#shop">Shop</a><a href="#watch">Broadcast</a><a href="#analysis">Analysis</a></div>
+<div class="fc"><h4>Contact</h4><small>Email</small><a href="mailto:directory@victorychessclub.com">directory@victorychessclub.com</a><small>Phone &amp; WhatsApp</small><a href="https://wa.me/94713166560" target="_blank" rel="noopener">+94 71 316 6560</a><a class="btn" href="https://wa.me/94713166560" target="_blank" rel="noopener">Chat on WhatsApp</a></div>
+</div>
+<div class="fbot"><span>© <span id="yr"></span> Victory Chess Club · Est. 2023 · <a href="#admin">Admin</a></span><small>Games and broadcasts from <a href="https://lichess.org" target="_blank" rel="noopener">Lichess.org</a>. Chess pieces by Colin M. L. Burnett (GPL-2.0+). Analysis by <a href="https://github.com/nmrugg/stockfish.js" target="_blank" rel="noopener">Stockfish</a> (GPL-3.0), source code available at github.com/nmrugg/stockfish.js.</small></div></footer>
 
 <script>
 // ====== PUT YOUR SUPABASE DETAILS HERE ======
@@ -388,7 +401,7 @@ const sv=()=>{try{return localStorage.getItem('t')}catch(e){return null}};
 let th=sv()||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');
 function setT(v){th=v;document.documentElement.dataset.t=v;try{localStorage.setItem('t',v)}catch(e){}}
 setT(th);$('#th').onclick=()=>setT(th=='dark'?'light':'dark');
-$('#yr').textContent=new Date().getFullYear();
+$('#yr').textContent=new Date().getFullYear();$('#fl').src=LOGO;
 $('#mb').onclick=()=>{const o=$('header').classList.toggle('open');$('#mb').textContent=o?'✕':'☰'};
 addEventListener('change',e=>{if(e.target.classList&&e.target.classList.contains('dlk'))dlCnt()});
 // admin
