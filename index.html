@@ -455,6 +455,7 @@ async function admin(){
  if(!session){m.innerHTML=`<div class="ad"><h2>Admin login</h2><input id="em" type="email" placeholder="Email"><input id="pw" type="password" placeholder="Password"><button onclick="login()">Log in</button> <a href="#">Back to site</a><p id="er" style="color:#e66"></p></div>`;return}
  try{const r=await sb.from('registrations').select('id',{count:'exact',head:true}).eq('status','new');RN=r.count||0}catch(e){}
  if(cur=='registrations'){await regAdmin(m);return}
+ if(cur=='admins'){await adminsAdmin(m);return}
  await load(cur);
  const t=T[cur];
  m.innerHTML=`<div class="ad"><h2>Admin</h2><button class="ghost" onclick="logout()">Log out</button> <a href="#">View site</a>
@@ -510,7 +511,7 @@ async function joinSend(){const g=i=>$('#j-'+i).value.trim(),ms=$('#j-ms'),bt=$(
  if(error){bt.disabled=false;ms.textContent='Sorry, we could not send your registration. Please message us on WhatsApp instead.';return}
  try{localStorage.setItem('jts',Date.now())}catch(e){}
  $('#jf').innerHTML=`<h3>Thank you, ${esc(nm.split(' ')[0])}!</h3><p>We have received your registration and will contact you soon.</p><p><a class="btn" href="#">Back to home</a></p>`}
-const tabsH=()=>Object.keys(T).map(k=>`<button class="${k==cur?'on':'ghost'}" onclick="cur='${k}';EDIT=null;admin()">${T[k].n}</button>`).join('')+`<button class="${cur=='registrations'?'on':'ghost'}" onclick="cur='registrations';EDIT=null;admin()">Registrations${RN?' ('+RN+' new)':''}</button>`;
+const tabsH=()=>Object.keys(T).map(k=>`<button class="${k==cur?'on':'ghost'}" onclick="cur='${k}';EDIT=null;admin()">${T[k].n}</button>`).join('')+`<button class="${cur=='registrations'?'on':'ghost'}" onclick="cur='registrations';EDIT=null;admin()">Registrations${RN?' ('+RN+' new)':''}</button><button class="${cur=='admins'?'on':'ghost'}" onclick="cur='admins';EDIT=null;ADN='';admin()">Admins</button>`;
 async function regAdmin(m){const {data,error}=await sb.from('registrations').select('*').order('created_at',{ascending:false}),L=error?[]:data;RN=L.filter(x=>x.status=='new').length;REG=L;
  await Promise.all(L.map(async x=>{if(x.photo_path){try{const r=await sb.storage.from('registration-photos').createSignedUrl(x.photo_path,3600);x._url=r.data&&r.data.signedUrl}catch(e){}}}));
  const row=x=>`<div class="rg"><div class="rgh"><b>${esc(x.full_name)}</b><span class="rgs">${x.status=='new'?'NEW':'Approved'}</span><small class="mu">${new Date(x.created_at).toLocaleString()}</small></div>${x._url?`<a href="${esc(x._url)}" target="_blank" rel="noopener"><img class="rph" src="${esc(x._url)}" alt="Photo of ${esc(x.full_name)}"></a>`:''}<div class="rgd">${[['Date of birth',x.dob?x.dob+' (age '+age(x.dob)+')':''],['Phone',x.phone],['Email',x.email],['City / school',x.city],['Level',x.level],['FIDE ID',x.fide_id],['Standard',x.standard],['Rapid',x.rapid],['Blitz',x.blitz],['Rating',x.rating],['Parent / guardian',x.guardian_name?x.guardian_name+' · '+x.guardian_phone:''],['Message',x.message]].filter(r=>r[1]).map(r=>`<div><small class="mu">${r[0]}</small><br>${esc(r[1])}</div>`).join('')}</div><div class="rga"><a class="btn ghost" target="_blank" rel="noopener" href="https://wa.me/${esc(waNum(x.phone))}">WhatsApp</a>${x.status=='new'?`<button onclick="regApprove(${x.id})">Approve &amp; add to Players</button>`:`<button class="ghost" onclick="regSet(${x.id},'new')">Mark as new</button>`}<button class="del" onclick="regDel(${x.id})">Delete</button></div></div>`;
@@ -552,6 +553,22 @@ async function regApprove(id){const x=REG.find(r=>r.id==id);if(!x||!confirm('App
   const r=await sb.from('players').insert(row);if(r.error)throw r.error;const u=await sb.from('registrations').update({status:'approved'}).eq('id',id);if(u.error)throw u.error}
  catch(e){alert('Could not approve: '+(e.message||e));return}
  admin()}
+// ===== admin logins: add / remove / change password =====
+const fnCall=async b=>{const r=await sb.functions.invoke('admin-users',{body:b});if(r.error){let m=r.error.message||'Request failed';try{const j=await r.error.context.json();if(j&&j.error)m=j.error}catch(e){}throw new Error(m)}return r.data};
+const genPw=()=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789',v=crypto.getRandomValues(new Uint32Array(12));return [...v].map(x=>a[x%a.length]).join('')};
+async function adminsAdmin(m){const head=`<h2>Admin</h2><button class="ghost" onclick="logout()">Log out</button> <a href="#">View site</a><div class="tabs">${tabsH()}</div>`;
+ m.innerHTML=`<div class="ad">${head}${ADN}<h3>Admin logins</h3><p class="mu">Everyone on this list can add, edit and delete everything on the site, including registrations.</p><p class="em" id="al">Loading…</p>
+ <h3>Add an admin</h3><label>Email<input id="n-e" type="email" autocomplete="off"></label><label>Password (at least 8 characters)<input id="n-p" type="text" autocomplete="off"></label>
+ <button class="ghost" onclick="$('#n-p').value=genPw()">Generate password</button> <button id="n-b" onclick="admAdd()">Add admin</button> <span id="n-m" class="mu"></span>
+ <h3>Change my password</h3><label>New password (at least 8 characters)<input id="c-p" type="password" autocomplete="new-password"></label><button id="c-b" onclick="admPw()">Change my password</button> <span id="c-m" class="mu"></span></div>`;
+ try{const r=await fnCall({action:'list'});$('#al').outerHTML=r.users.map(u=>`<div class="row"><span><b>${esc(u.email)}</b>${u.me?' <small class="mu">(you)</small>':''}<br><small class="mu">${u.last_sign_in_at?'Last login '+new Date(u.last_sign_in_at).toLocaleDateString():'Never logged in'}</small></span><span>${u.me?'':`<button onclick="admDel('${esc(u.id)}','${esc(u.email)}')">Remove</button>`}</span></div>`).join('')||'<p class="em">No admins found.</p>'}
+ catch(e){$('#al').textContent='Could not load the list. The admin-users function may not be set up in Supabase yet. ('+e.message+')'}}
+let ADN='';
+async function admAdd(){const ms=$('#n-m'),b=$('#n-b'),e=$('#n-e').value.trim(),p=$('#n-p').value;if(!e||p.length<8){ms.textContent='Enter an email and a password of at least 8 characters.';return}
+ b.disabled=true;ms.textContent='Adding…';try{await fnCall({action:'create',email:e,password:p});ADN=`<div class="rg"><b>Admin added.</b> Send ${esc(e)} the address victorychessclub.com/#admin, their email and this password in a private message. They can change the password from this tab after logging in.<br><b>Password: ${esc(p)}</b></div>`;admin()}
+ catch(x){ms.textContent='Error: '+x.message;b.disabled=false}}
+async function admDel(id,e){if(!confirm('Remove the admin login for '+e+'? They will no longer be able to log in.'))return;try{await fnCall({action:'remove',id});admin()}catch(x){alert('Could not remove: '+x.message)}}
+async function admPw(){const ms=$('#c-m'),p=$('#c-p').value;if(p.length<8){ms.textContent='Use at least 8 characters.';return}const {error}=await sb.auth.updateUser({password:p});ms.textContent=error?'Error: '+error.message:'Password changed.';if(!error)$('#c-p').value=''}
 let EDIT=null;
 function edit(id){EDIT=D[cur].find(x=>x.id==id);admin();scrollTo(0,0)}
 function fillEdit(){if(!EDIT)return;for(const [k,,ty] of T[cur].f){const el=$('#f-'+k);
