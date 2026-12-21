@@ -73,6 +73,12 @@ a.c{text-decoration:none;color:inherit;transition:transform .15s,border-color .1
 .ths{display:flex;gap:8px;overflow-x:auto;margin-top:10px}.th{height:64px;border-radius:8px;cursor:pointer;border:2px solid var(--bd)}.th:hover{border-color:var(--ac)}
 .split{display:grid;grid-template-columns:1.1fr 1fr;gap:28px;align-items:start}.pr.big{font-size:1.9rem;margin-bottom:10px}
 .prof{display:flex;gap:22px;align-items:flex-start}.avt{width:160px;height:160px;border-radius:50%;object-fit:cover;border:3px solid var(--ac);flex:none}
+.pfw{display:block;width:132px;height:132px;border-radius:50%;overflow:hidden;margin:18px auto 0;border:3px solid var(--ac);position:relative;flex:none;background:var(--bd)}
+.c .pfw img{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;max-width:none;object-fit:cover;object-position:50% 22%}
+.pfw.ph0{display:grid;place-items:center;font-size:2.4rem;font-weight:700;color:var(--mu)}
+.pfw.big{width:160px;height:160px;margin:0}
+.pfw.big img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 22%}
+.c.pcd{align-items:center;text-align:center}.c.pcd div{align-items:center;text-align:center}.c.pcd .rt{justify-content:center}
 .sh{margin:22px 0 10px;color:var(--mu);font:600 .8rem system-ui,sans-serif;text-transform:uppercase;letter-spacing:.1em}.live{color:#e5484d;font-weight:700}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 16px}.tb{padding:6px 14px;border:1px solid var(--bd);border-radius:20px;text-decoration:none;font:600 .85rem system-ui,sans-serif;background:var(--card);color:var(--tx)}.tb.on{background:var(--ac);color:var(--bx);border-color:var(--ac)}
 nav a.on{color:var(--ac);font-weight:700}
@@ -203,7 +209,22 @@ const WAL=x=>`https://wa.me/${WA}?text=${encodeURIComponent('Hello Victory Chess
 const fmtD=ms=>ms?new Date(ms).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}):'';
 const rat=x=>(x.standard||x.rapid||x.blitz)?`<div class="rt">${[['Standard',x.standard],['Rapid',x.rapid],['Blitz',x.blitz]].map(r=>`<span><b>${esc(r[1]||'–')}</b><small>${r[0]}</small></span>`).join('')}</div>`:'';
 const card=(t,x)=>{const s=x.date||(t=='news'?new Date(x.created_at).toLocaleDateString():(t=='players'||t=='directory'?x.title:''));
- return `<a class="c" href="#${t}/${x.id}">${img(pics(x)[0],isP(t)?x.name:x.title)}<div><small>${esc(s)}</small><h3>${t=='players'?TB(x.title):''}${esc(isP(t)?x.name:x.title)}</h3>${t=='shop'?`<span class="pr">Rs. ${esc(x.price)}</span>`:''}${t=='players'?rat(x):''}<p>${esc(ex((t=='news'||t=='events')?plain(x.body||x.description):(x.body||x.description)))}</p></div></a>`};
+ return `<a class="c${t=='players'?' pcd':''}" href="#${t}/${x.id}">${t=='players'?faceBox(pics(x)[0],x.name):img(pics(x)[0],isP(t)?x.name:x.title)}<div><small>${esc(s)}</small><h3>${t=='players'?TB(x.title):''}${esc(isP(t)?x.name:x.title)}</h3>${t=='shop'?`<span class="pr">Rs. ${esc(x.price)}</span>`:''}${t=='players'?rat(x):''}<p>${esc(ex((t=='news'||t=='events')?plain(x.body||x.description):(x.body||x.description)))}</p></div></a>`};
+// ===== circular player photos that keep the face centred =====
+const faceBox=(u,n,big)=>u?`<span class="pfw${big?' big':''}"><img crossorigin="anonymous" onerror="if(this.crossOrigin){this.removeAttribute('crossorigin');this.src=this.src}" loading="lazy" src="${esc(u)}" alt="${esc(n||'')}"></span>`:`<span class="pfw ph0${big?' big':''}">${esc((n||'?').trim().charAt(0).toUpperCase())}</span>`;
+const MPF='https://cdn.jsdelivr.net/npm/@mediapipe/face_detection@0.4.1646425229/';
+let FDP=null,FQ=Promise.resolve();const FC={};
+const ldS=u=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=u;e.crossOrigin='anonymous';e.onload=ok;e.onerror=no;document.head.appendChild(e)});
+function getDet(){return FDP||(FDP=(async()=>{
+ if('FaceDetector' in window){try{const d=new FaceDetector({fastMode:true,maxDetectedFaces:1});return async im=>{const r=await d.detect(im);if(!r.length)return null;const b=r[0].boundingBox;return{cx:(b.x+b.width/2)/im.naturalWidth,cy:(b.y+b.height/2)/im.naturalHeight,w:b.width/im.naturalWidth}}}catch(e){}}
+ try{await ldS(MPF+'face_detection.js');const fd=new FaceDetection({locateFile:f=>MPF+f});fd.setOptions({model:'short',minDetectionConfidence:.5});let res=null;fd.onResults(r=>{res=r});await fd.initialize();
+  return async im=>{res=null;await fd.send({image:im});const d=res&&res.detections&&res.detections[0];if(!d)return null;const b=d.boundingBox;return{cx:b.xCenter,cy:b.yCenter,w:b.width}}}catch(e){return null}})())}
+function placeFace(im,f){const nw=im.naturalWidth/im.naturalHeight;let W=100,H=100;if(nw>=1)W=100*nw;else H=100/nw;
+ const z=Math.min(2.2,Math.max(1,.5/Math.max(.05,f.w*W/100)));W*=z;H*=z;
+ const l=Math.min(0,Math.max(100-W,50-f.cx*W)),t=Math.min(0,Math.max(100-H,42-f.cy*H));
+ im.style.cssText=`inset:auto;width:${W}%;height:${H}%;left:${l}%;top:${t}%;object-fit:fill;object-position:0 0`;im.dataset.face='1'}
+document.addEventListener('load',e=>{const im=e.target;if(!im||im.tagName!='IMG'||!im.parentNode||!im.parentNode.classList||!im.parentNode.classList.contains('pfw')||im.dataset.face)return;
+ const u=im.currentSrc||im.src;const run=()=>{FQ=FQ.then(async()=>{try{const det=await getDet();if(!det||!im.isConnected&&0)return;let f=FC[u];if(f===undefined){f=FC[u]=await det(im).catch(()=>null)}if(f)placeFace(im,f)}catch(x){}})};run()},true);
 const grid=(t,k)=>`<div class="g">${(D[t]||[]).slice(0,k).map(x=>card(t,x)).join('')||'<p class="em">Nothing here yet.</p>'}</div>`;
 const sec=(t,k)=>`<section><h2>${T[t].n}</h2>${grid(t,k)}<p><a href="#${t}">See all ${T[t].n} →</a></p></section>`;
 const fmt=s=>{const L=esc(s||'').split('\n'),o=[];let ls=null,pa=[],m;
@@ -229,7 +250,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-fm]');if(!
 const det=(t,x)=>{const P=pics(x),name=isP(t)?x.name:x.title,tx=esc(x.body||x.description||'');
  const chip=t=='news'?new Date(x.created_at).toLocaleDateString():t=='events'?x.date:(x.title||'');let b;
  if(t=='shop')b=`<div class="split"><div><img id="mi" class="mi" src="${esc(P[0]||'')}" alt="">${P.length>1?`<div class="ths">${P.map(u=>`<img class="th" src="${esc(u)}" onclick="mi.src=this.src" alt="">`).join('')}</div>`:''}</div><div><div class="pr big">Rs. ${esc(x.price)}</div><p class="tx">${tx}</p><a class="btn" target="_blank" rel="noopener" href="${WAL(x)}">Order on WhatsApp</a></div></div>`;
- else if(t=='players'||t=='directory')b=`<div class="prof">${P[0]?`<img class="avt" src="${esc(P[0])}" alt="">`:''}<div>${t=='players'?rat(x)+fid(x):''}<p class="tx">${tx}</p>${x.contact?`<p class="chip">${esc(x.contact)}</p>`:''}</div></div>`;
+ else if(t=='players'||t=='directory')b=`<div class="prof">${P[0]?faceBox(P[0],x.name,1):''}<div>${t=='players'?rat(x)+fid(x):''}<p class="tx">${tx}</p>${x.contact?`<p class="chip">${esc(x.contact)}</p>`:''}</div></div>`;
  else b=(P[0]&&t=='news'?`<img class="cov" src="${esc(P[0])}" alt="${esc(name)}">`:'')+`<div class="rich">${fmt(x.body||x.description)}</div>`+(t=='events'?evExtra(x,P):'');
  return `<section class="art"><a class="bk" href="#${t}">← ${T[t].n}</a>${chip?`<div class="chip">${esc(chip)}</div>`:''}<h1>${t=='players'?TB(x.title):''}${esc(name)}</h1><hr class="ac">${b}</section>`};
 // ===== chess board + viewer =====
